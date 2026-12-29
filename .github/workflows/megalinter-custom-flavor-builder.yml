@@ -6,7 +6,7 @@
 # to GitHub Container Registry (ghcr.io) and optionally Docker Hub.
 #
 # Usage:
-# - Triggers on push, release, or manual dispatch.
+# - Triggers on release, or manual dispatch.
 # - Tags the image with the release tag (on release) or 'alpha' (otherwise).
 # - Pushes to ghcr.io and, if credentials are set, to Docker Hub.
 #
@@ -25,10 +25,8 @@
 name: Build & Push MegaLinter Custom Flavor
 
 on:
-  push:
-    branches-ignore: [main]
   release:
-    types: [edited, published]
+    types: [published]
   workflow_dispatch:
     inputs:
       megalinter-version:
@@ -49,8 +47,18 @@ permissions: {}
 
 jobs:
   build-custom-flavor:
+
     name: Build Custom MegaLinter Flavor
-    runs-on: ubuntu-latest
+
+    if: >
+      github.event_name == 'release' ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == 'refs/heads/main')
+
+    runs-on: ubuntu-24.04
+
+    environment: release
+
     permissions:
       contents: read
       packages: write
@@ -61,7 +69,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-
       - name: Determine MegaLinter Version Tag
         id: determine-tag
         env:
@@ -116,7 +123,7 @@ jobs:
         run: echo "repo=$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
 
       - name: Build MegaLinter Custom Flavor
-        uses: oxsecurity/megalinter/flavors/custom-builder@main
+        uses: oxsecurity/megalinter/flavors/custom-builder@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0
         with:
           megalinter-custom-flavor-builder-tag: ${{ steps.determine-tag.outputs.tag }}
           platform: "linux/amd64"
