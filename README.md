@@ -12,11 +12,11 @@ It is built from official MegaLinter images, but is maintained on [vonbraunbates
 - [COPYPASTE_JSCPD](https://megalinter.io/latest/descriptors/copypaste_jscpd/)
 - [LATEX_CHKTEX](https://megalinter.io/latest/descriptors/latex_chktex/)
 - [MARKDOWN_MARKDOWNLINT](https://megalinter.io/latest/descriptors/markdown_markdownlint/)
-- [MARKDOWN_MARKDOWN_LINK_CHECK](https://megalinter.io/latest/descriptors/markdown_markdown_link_check/)
 - [REPOSITORY_BETTERLEAKS](https://megalinter.io/latest/descriptors/repository_betterleaks/)
 - [REPOSITORY_GIT_DIFF](https://megalinter.io/latest/descriptors/repository_git_diff/)
 - [REPOSITORY_SECRETLINT](https://megalinter.io/latest/descriptors/repository_secretlint/)
 - [SPELL_CSPELL](https://megalinter.io/latest/descriptors/spell_cspell/)
+- [SPELL_LYCHEE](https://megalinter.io/latest/descriptors/spell_lychee/)
 - [YAML_V8R](https://megalinter.io/latest/descriptors/yaml_v8r/)
 - [YAML_YAMLLINT](https://megalinter.io/latest/descriptors/yaml_yamllint/)
 
