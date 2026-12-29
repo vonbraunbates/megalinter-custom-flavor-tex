@@ -1,6 +1,5 @@
 ---
-# MegaLinter Custom Flavor configuration
-# If you update it manually, run `npx mega-linter-runner --custom-flavor-setup` to propagate updates.
+# Generated from linters.txt. Do not edit.
 label: tex
 linters:
   - ACTION_ACTIONLINT
@@ -8,8 +7,8 @@ linters:
   - BASH_SHELLCHECK
   - COPYPASTE_JSCPD
   - LATEX_CHKTEX
-  - MARKDOWN_MARKDOWNLINT
   - MARKDOWN_MARKDOWN_LINK_CHECK
+  - MARKDOWN_MARKDOWNLINT
   - REPOSITORY_BETTERLEAKS
   - REPOSITORY_GIT_DIFF
   - REPOSITORY_SECRETLINT
