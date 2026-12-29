@@ -1,4 +1,4 @@
-MEGALINTER_VERSION ?= 10.2.0
+MEGALINTER_VERSION := $(strip $(shell cat version.txt))
 LINTERS_FILE       := linters.txt
 
 LINTERS := $(shell sed -e 's/\#.*//' \
