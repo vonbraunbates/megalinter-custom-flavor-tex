@@ -34,6 +34,9 @@ The GitHub Action does not build the container. It instructs GitHub Actions to r
 
 ### When to rebuild the container
 
+Where changes do not affect the container, retain the existing digest in `action.yml` and publish the new GitHub Action release if required.
+
+
 | Change | Rebuild required? |
 |---|---|
 | Add, remove or replace a linter | Yes |
@@ -76,10 +79,6 @@ Downstream repositories should reference the GitHub Action by its full commit SH
 
 The container must be built before the corresponding GitHub Action release is published. Publishing a GitHub release must not trigger another container build.
 
-### Publishing without rebuilding
-
-Where changes do not affect the container, retain the existing digest in `action.yml` and publish the new GitHub Action release if required.
-
 ### Release traceability
 
 Record the following for each release:
@@ -90,4 +89,21 @@ Record the following for each release:
 - Container SHA-256 digest.
 - Git commit SHA associated with the GitHub Action release.
 
-The container build commit and the action release commit may differ. This is expected because the container must exist before its digest can be recorded in `action.yml`.
+The container build commit and the action release commit may differ (see next section). This is expected because the container must exist before its digest can be recorded in `action.yml`.
+
+### Container digest verification
+
+The following recipes require Skopeo but do not require a running Docker engine or Colima VM.
+
+| Recipe | Purpose | When to run |
+|---|---|---|
+| `make image-digest` | Retrieve the published container digest from GHCR. | After building a new container image, before updating `action.yml`. |
+| `make check-image` | Compare the published container digest against the digest pinned in `action.yml`. | After updating `action.yml` and before publishing a GitHub release. |
+
+The verification recipe compares the digest associated with the current versioned container tag against the immutable digest recorded in `action.yml`.
+
+Container tags are mutable, even when GitHub release immutability is enabled. If a container tag is subsequently overwritten, verification will fail even if the original digest-pinned image remains available.
+
+Investigate any mismatch before updating `action.yml`. Never automatically replace a pinned digest with an unverified value.
+
+Digest verification establishes image identity and detects unexpected tag changes; it does not replace functional testing or vulnerability assessment.
