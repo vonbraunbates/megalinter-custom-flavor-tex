@@ -23,3 +23,71 @@ When an update is available:
 7. Submit a pull request.
 8. Validate and publish the new flavour release.
 
+## Container images and action releases
+
+The custom flavour comprises two independently versioned artefacts:
+
+- **Container image:** the executable MegaLinter distribution, published to GitHub Container Registry (GHCR).
+- **GitHub Action:** the distribution interface, defined in `action.yml`, which references a specific container image.
+
+The GitHub Action does not build the container. It instructs GitHub Actions to retrieve and execute an existing image.
+
+### When to rebuild the container
+
+| Change | Rebuild required? |
+|---|---|
+| Add, remove or replace a linter | Yes |
+| Upgrade upstream MegaLinter | Yes |
+| Update container dependencies | Yes |
+| Address a vulnerability in the container | Yes |
+| Modify the flavour build configuration | Yes |
+| Modify the builder workflow | If the change affects the resulting image |
+| Modify repository security settings | No |
+| Update documentation or changelog | No |
+| Modify downstream linter configuration | No |
+| Update `action.yml` metadata | No |
+
+Documentation-only and other non-container changes do not require rebuilding an existing, validated image.
+
+### Container and action pinning
+
+Two distinct identifiers are used to ensure reproducibility:
+
+- **Git commit SHA:** identifies the version of the GitHub Action.
+- **Container SHA-256 digest:** identifies the exact container image executed by the action.
+
+The `action.yml` file must reference the container by its immutable digest, rather than a mutable tag such as `latest`.
+
+Downstream repositories should reference the GitHub Action by its full commit SHA.
+
+### Publishing a new container image
+
+1. Update `MEGALINTER_VERSION` and `linters.txt` as required.
+2. Regenerate and review the flavour configuration.
+3. Merge the approved changes into `main`.
+4. Manually dispatch the container builder workflow from `main`.
+5. Verify that the build succeeds and the image is available in GHCR.
+6. Retrieve and record the published image digest.
+7. Update `action.yml` to reference that digest.
+8. Review and merge the updated action configuration.
+9. Validate the action in a representative consuming repository.
+10. Update the changelog and migration guide where applicable.
+11. Publish the immutable GitHub release against the validated commit.
+
+The container must be built before the corresponding GitHub Action release is published. Publishing a GitHub release must not trigger another container build.
+
+### Publishing without rebuilding
+
+Where changes do not affect the container, retain the existing digest in `action.yml` and publish the new GitHub Action release if required.
+
+### Release traceability
+
+Record the following for each release:
+
+- Custom flavour release version.
+- Upstream MegaLinter version.
+- Git commit SHA used to build the container.
+- Container SHA-256 digest.
+- Git commit SHA associated with the GitHub Action release.
+
+The container build commit and the action release commit may differ. This is expected because the container must exist before its digest can be recorded in `action.yml`.
