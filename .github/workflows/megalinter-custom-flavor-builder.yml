@@ -25,8 +25,8 @@
 name: Build & Push MegaLinter Custom Flavor
 
 on:
-  release:
-    types: [published]
+  # release:
+  #   types: [published]
   workflow_dispatch:
     inputs:
       megalinter-version:

@@ -15,3 +15,6 @@ setup:
 list-linters:
 	@printf '%s\n' "$(LINTERS)" | tr ',' '\n'
 
+list-version:
+	@printf '%s\n' "$(MEGALINTER_VERSION)" | tr ',' '\n'
+
