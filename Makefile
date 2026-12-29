@@ -1,13 +1,17 @@
+SKOPEO ?= skopeo
+
 MEGALINTER_VERSION := $(strip $(shell cat version.txt))
 LINTERS_FILE       := linters.txt
 FLAVOR_LABEL := tex
 FLAVOR_CONFIG := megalinter-custom-flavor.yml
+IMAGE := ghcr.io/vonbraunbates/megalinter-custom-flavor-$(FLAVOR_LABEL)/megalinter-custom-flavor
+IMAGE_TAG := v$(MEGALINTER_VERSION)
 
 LINTERS := $(shell sed -e 's/\#.*//' \
 	-e 's/[[:space:]]//g' \
 	-e '/^$$/d' $(LINTERS_FILE) | paste -sd ',' -)
 
-.PHONY: debug setup generate-flavour
+.PHONY: debug setup generate-flavour image-digest 
 
 .DEFAULT_GOAL := debug
 
@@ -35,3 +39,8 @@ $(FLAVOR_CONFIG): $(LINTERS_FILE) Makefile
 		    sed 's/^/  - /'; \
 	} > "$@.tmp"
 	mv "$@.tmp" "$@"
+
+image-digest:
+	@$(SKOPEO) inspect --format '{{.Digest}}' \
+		"docker://$(IMAGE):$(IMAGE_TAG)"
+
