@@ -1,5 +1,7 @@
 # MegaLinter Custom Flavor: tex
 
+[![Dependabot Updates](https://github.com/vonbraunbates/megalinter-custom-flavor-tex/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/vonbraunbates/megalinter-custom-flavor-tex/actions/workflows/dependabot/dependabot-updates)
+
 This custom MegaLinter aims to have an optimized Docker image size.
 
 It is built from official MegaLinter images, but is maintained on [vonbraunbates/megalinter-custom-flavor-tex](https://github.com/vonbraunbates/megalinter-custom-flavor-tex) by vonbraunbates
