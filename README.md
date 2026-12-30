@@ -128,3 +128,46 @@ The published image is built from the official MegaLinter image and bundles Mega
 
 [![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner.png)](https://www.ox.security/?ref=megalinter)
 
+## Known issues and workarounds
+
+### Betterleaks
+
+#### Git repository ownership
+
+**Problem**
+
+Betterleaks may fail to scan repositories when running within a GitHub Actions Docker container, reporting:
+
+```text
+fatal: detected dubious ownership in repository at '/github/workspace'
+```
+
+This is an upstream issue affecting Git configuration discovery within Betterleaks subprocesses.
+
+See [Betterleaks issue #120](https://github.com/betterleaks/betterleaks/issues/120).
+
+**Workaround**
+
+Add the following environment variables to the MegaLinter step in the consuming repository's GitHub Actions workflow:
+
+```yaml
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: safe.directory
+  GIT_CONFIG_VALUE_0: /github/workspace
+```
+
+This limits the Git ownership exception to the mounted workspace rather than disabling ownership checks globally using a wildcard.
+
+The workaround does not require additional GitHub token permissions or a container rebuild.
+
+Verify that Betterleaks completes its scan without ownership errors or partial-scan warnings. Remove the workaround once an upstream fix has been released and validated.
+
+### Chktex
+
+Pre-release integration testing has identified upstream ChkTeX resource-loading and Betterleaks Git ownership failures. These require successful scan verification before relying on the affected checks. 
+
+### Zizmor
+
+Zizmor has been tested in offline mode only, which excludes network-dependent audits. Link checking is not operational in the current selection; Lychee is planned for v2.
