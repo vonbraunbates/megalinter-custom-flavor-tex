@@ -2,84 +2,123 @@
 
 [![Dependabot Updates](https://github.com/vonbraunbates/megalinter-custom-flavor-tex/actions/workflows/dependabot/dependabot-updates/badge.svg)](https://github.com/vonbraunbates/megalinter-custom-flavor-tex/actions/workflows/dependabot/dependabot-updates)
 
-This custom MegaLinter aims to have an optimized Docker image size.
+A lightweight [MegaLinter](https://megalinter.io/) custom flavour for LaTeX, technical documentation and research software repositories. It aims to reduce container download time and runner disk usage by selecting only relevant linters.
 
-It is built from official MegaLinter images, but is maintained on [vonbraunbates/megalinter-custom-flavor-tex](https://github.com/vonbraunbates/megalinter-custom-flavor-tex) by vonbraunbates
+The flavour is independently maintained by [vonbraunbates](https://github.com/vonbraunbates) and built using the upstream MegaLinter custom flavour builder. The current upstream baseline is MegaLinter 10.2.0.
 
 ## Embedded linters
 
-- [ACTION_ACTIONLINT](https://megalinter.io/latest/descriptors/action_actionlint/)
-- [ACTION_ZIZMOR](https://megalinter.io/latest/descriptors/action_zizmor/)
-- [BASH_SHELLCHECK](https://megalinter.io/latest/descriptors/bash_shellcheck/)
-- [COPYPASTE_JSCPD](https://megalinter.io/latest/descriptors/copypaste_jscpd/)
-- [LATEX_CHKTEX](https://megalinter.io/latest/descriptors/latex_chktex/)
-- [MARKDOWN_MARKDOWNLINT](https://megalinter.io/latest/descriptors/markdown_markdownlint/)
-- [MARKDOWN_MARKDOWN_LINK_CHECK](https://megalinter.io/latest/descriptors/markdown_markdown_link_check/)
-- [REPOSITORY_BETTERLEAKS](https://megalinter.io/latest/descriptors/repository_betterleaks/)
-- [REPOSITORY_GIT_DIFF](https://megalinter.io/latest/descriptors/repository_git_diff/)
-- [REPOSITORY_SECRETLINT](https://megalinter.io/latest/descriptors/repository_secretlint/)
-- [SPELL_CSPELL](https://megalinter.io/latest/descriptors/spell_cspell/)
-- [YAML_V8R](https://megalinter.io/latest/descriptors/yaml_v8r/)
-- [YAML_YAMLLINT](https://megalinter.io/latest/descriptors/yaml_yamllint/)
+- [ACTION_ACTIONLINT](https://megalinter.io/10.2.0/descriptors/action_actionlint/)
+- [ACTION_ZIZMOR](https://megalinter.io/10.2.0/descriptors/action_zizmor/)
+- [BASH_SHELLCHECK](https://megalinter.io/10.2.0/descriptors/bash_shellcheck/)
+- [COPYPASTE_JSCPD](https://megalinter.io/10.2.0/descriptors/copypaste_jscpd/)
+- [LATEX_CHKTEX](https://megalinter.io/10.2.0/descriptors/latex_chktex/)
+- [MARKDOWN_MARKDOWNLINT](https://megalinter.io/10.2.0/descriptors/markdown_markdownlint/)
+- `MARKDOWN_MARKDOWN_LINK_CHECK` (legacy selection; retired upstream and not operational in MegaLinter 10.2.0. Replacement with Lychee is planned for v2.)
+- [REPOSITORY_BETTERLEAKS](https://megalinter.io/10.2.0/descriptors/repository_betterleaks/)
+- [REPOSITORY_GIT_DIFF](https://megalinter.io/10.2.0/descriptors/repository_git_diff/)
+- [REPOSITORY_SECRETLINT](https://megalinter.io/10.2.0/descriptors/repository_secretlint/)
+- [SPELL_CSPELL](https://megalinter.io/10.2.0/descriptors/spell_cspell/)
+- [YAML_V8R](https://megalinter.io/10.2.0/descriptors/yaml_v8r/)
+- [YAML_YAMLLINT](https://megalinter.io/10.2.0/descriptors/yaml_yamllint/)
 
-## How to use the custom flavor
+The authoritative selection is recorded in [`linters.txt`](linters.txt) and the generated [`megalinter-custom-flavor.yml`](megalinter-custom-flavor.yml). Individual repositories can enable a subset of the available linters and supply their own configuration.
 
-Follow [MegaLinter installation guide](https://megalinter.io/latest/install-assisted/), and replace related elements in the workflow.
+## Quick start
 
-- **GitHub Action**: On MegaLinter step in `.github/workflows/mega-linter.yml`, define `uses: vonbraunbates/megalinter-custom-flavor-tex@main`
-- **Docker image**: Replace official MegaLinter image with `ghcr.io/vonbraunbates/megalinter-custom-flavor-tex/megalinter-custom-flavor:latest`
+### Existing MegaLinter installation
 
-## How the flavor is generated and updated
+Replace the MegaLinter action reference in `.github/workflows/mega-linter.yml` with:
 
-This custom flavor is automatically kept up to date with MegaLinter releases:
+```yaml
+uses: vonbraunbates/megalinter-custom-flavor-tex@<FULL_COMMIT_SHA>
+```
 
-1. **Automatic version sync**: The `check-new-megalinter-version` workflow runs daily, checks for new MegaLinter releases, and automatically creates matching releases in this repository.
+Replace the placeholder with the full Git commit SHA of the intended action release (or reviewed candidate commit for pre-release testing). Check that its `action.yml` references the intended container digest. Review [migration guidance](docs/MIGRATION.md) before changing existing linter settings.
 
-2. **Automated builds**: Each release triggers the `megalinter-custom-flavor-builder` workflow, which:
-   - Builds a Docker image with only the selected linters
-   - Publishes to GitHub Container Registry (ghcr.io)
-   - Optionally publishes to Docker Hub (if credentials are configured)
+### New installation
 
-3. **Available image tags**:
-   - Release tags (e.g., `v9.0.0`): Built from MegaLinter releases
-   - `beta` tag: Built from non-main branch pushes for testing
-   - `latest` tag: Points to the most recent release
+Create `.github/workflows/mega-linter.yml`:
 
-## Configuration requirements
+```yaml
+---
+name: MegaLinter
+on: # yamllint disable-line rule:truthy
+  pull_request:
+  workflow_dispatch:
 
-### Optional: Personal Access Token (use with care)
+permissions:
+  contents: read
+  pull-requests: write
 
-> **Security warning**: Using a Personal Access Token (PAT) is **not recommended**. Open-source projects have been heavily targeted by supply-chain attacks in recent months, and a leaked or compromised PAT can give attackers broad write access to your repository — better safe than sorry!
-> If you do not need fully automatic daily version sync, you can skip the PAT entirely and trigger the `check-new-megalinter-version` workflow manually whenever you want to upgrade.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
-If you decide automatic daily releases are worth the trade-off, configure a `PAT_TOKEN` secret as a **repository-scoped fine-grained token** with:
+jobs:
+  build:
+    name: MegaLinter
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-- **Repository access**: Only select repositories (select this repository)
-- **Repository permissions**:
-  - Contents: Read and write
-  - Actions: Read and write
+      - name: MegaLinter
+        id: ml
+        uses: vonbraunbates/megalinter-custom-flavor-tex@<FULL_COMMIT_SHA>
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
-Rotate the token regularly.
+      - name: Archive MegaLinter reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: MegaLinter reports
+          path: |
+            megalinter-reports
+            mega-linter.log
+```
 
-See the [Custom Flavors documentation](https://megalinter.io/beta/custom-flavors/) for detailed setup instructions.
+Create `.mega-linter.yml` in the repository root:
 
-### Optional: Docker Hub publishing
+```yaml
+---
+APPLY_FIXES: none
+VALIDATE_ALL_CODEBASE: false
+DISABLE_ERRORS: false
+SHOW_ELAPSED_TIME: true
+GITHUB_COMMENT_REPORTER: true
+GITHUB_COMMENT_REPORTER_OVERWRITE_COMMENT: true
+GITHUB_STATUS_REPORTER: false
+```
 
-To publish to Docker Hub in addition to ghcr.io, configure:
+The workflow uses `pull-requests: write` for the built-in PR comment reporter. No personal access token is required. Most file-based linters check changed files rather than changed lines; repository-level scanners may have a wider scope.
 
-- `DOCKERHUB_REPO` variable (e.g., your Docker Hub username)
-- `DOCKERHUB_USERNAME` secret
-- `DOCKERHUB_PASSWORD` secret
+If your repository restricts permitted actions, allow `vonbraunbates/megalinter-custom-flavor-tex@*` while retaining full-length SHA enforcement. Open a PR to test the workflow, review its report and artifacts, then configure the MegaLinter job as a required status check if desired. Add the `merge_group` trigger if using a merge queue. Fork and Dependabot PRs may have restricted tokens that prevent commenting.
 
-## How to generate the flavor manually
+See the [MegaLinter installation guide](https://megalinter.io/10.2.0/install-assisted/) for additional configuration options. Review the known issues before relying on the flavour for security or LaTeX assurance.
 
-If you need to manually trigger a build:
+### Direct container usage
 
-1. **Create a GitHub release**: Creates a versioned build matching the tag name (e.g., `v9.0.0`)
-2. **Push to any branch** (except main): Builds a `beta` tagged image for testing
-3. **Manually run the workflow**: Go to Actions > Build & Push MegaLinter Custom Flavor > Run workflow
+The container is distributed through GitHub Container Registry (GHCR). For reproducible use, obtain the digest from the selected action commit's `action.yml` and use the corresponding image reference:
 
-See [full Custom Flavors documentation](https://megalinter.io/beta/custom-flavors/).
+```bash
+docker pull ghcr.io/vonbraunbates/megalinter-custom-flavor-tex/megalinter-custom-flavor@sha256:<DIGEST>
+```
+
+The action commit SHA and container SHA-256 digest are different identifiers. The former identifies the action wrapper; the latter identifies the executable image.
+
+## Maintenance and releases
+
+Upstream updates are reviewed before adoption. The Makefile provides maintenance commands for flavour configuration and image digest verification. Container builds and action releases are separate operations; a documentation-only change does not normally require a new image.
+
+- [Maintainer guide](docs/MAINTAINERS.md): Makefile recipes, regeneration, build and release procedures.
+- [Migration guide](docs/MIGRATION.md): downstream configuration changes.
+- [Changelog](CHANGELOG.md): release history.
+- [Upstream custom flavour documentation](https://megalinter.io/10.2.0/custom-flavors/).
 
 ## License
 
@@ -88,3 +127,47 @@ A MegaLinter custom flavor is still MegaLinter: this repository and the Docker i
 The published image is built from the official MegaLinter image and bundles MegaLinter, whose source is available at [oxsecurity/megalinter](https://github.com/oxsecurity/megalinter).
 
 [![MegaLinter is provided by OX Security](https://raw.githubusercontent.com/oxsecurity/megalinter/main/docs/assets/images/ox-banner.png)](https://www.ox.security/?ref=megalinter)
+
+## Known issues and workarounds
+
+### Betterleaks
+
+#### Git repository ownership
+
+**Problem**
+
+Betterleaks may fail to scan repositories when running within a GitHub Actions Docker container, reporting:
+
+```text
+fatal: detected dubious ownership in repository at '/github/workspace'
+```
+
+This is an upstream issue affecting Git configuration discovery within Betterleaks subprocesses.
+
+See [Betterleaks issue #120](https://github.com/betterleaks/betterleaks/issues/120).
+
+**Workaround**
+
+Add the following environment variables to the MegaLinter step in the consuming repository's GitHub Actions workflow:
+
+```yaml
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: safe.directory
+  GIT_CONFIG_VALUE_0: /github/workspace
+```
+
+This limits the Git ownership exception to the mounted workspace rather than disabling ownership checks globally using a wildcard.
+
+The workaround does not require additional GitHub token permissions or a container rebuild.
+
+Verify that Betterleaks completes its scan without ownership errors or partial-scan warnings. Remove the workaround once an upstream fix has been released and validated.
+
+### Chktex
+
+Pre-release integration testing has identified upstream ChkTeX resource-loading and Betterleaks Git ownership failures. These require successful scan verification before relying on the affected checks. 
+
+### Zizmor
+
+Zizmor has been tested in offline mode only, which excludes network-dependent audits. Link checking is not operational in the current selection; Lychee is planned for v2.
